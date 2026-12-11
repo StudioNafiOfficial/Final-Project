@@ -1,5 +1,6 @@
 #include <iostream>
 #include "raylib.h"
+#include "functions.cpp"
 using namespace std;
 
 // Looking at: https://www.raylib.com/examples/text/loader.html?name=text_input_box
@@ -10,16 +11,25 @@ int main() {
 
     cout << "Hello world!";
 
-    const int screenWidth = 800;
-    const int screenHeight = 450;
+    const int screenWidth = 1440;
+    const int screenHeight = 1080;
+
+    vector<string> bookASCII = getAscii("resources/text/book.txt");
+
+    for (string line : bookASCII) {
+        cout << line << endl;
+    }
 
     InitWindow(screenWidth, screenHeight, "Entering Text");
     SetTargetFPS(30);
 
+    Font roboto = LoadFont("resources/font/Roboto-VariableFont_wdth,wght.ttf");
+    SetTextureFilter(roboto.texture, TEXTURE_FILTER_BILINEAR);
+
     char inputText[MAX_INPUT_CHARS + 1] = "\0"; // we factor in an extra space for null terminator
     int letterCount = 0;
 
-    Rectangle textBox = {screenWidth/2.0f - 100, 180, 225, 50};
+    Rectangle textBox = {screenWidth * .5 - ((screenWidth * .25)/2), screenHeight * .25 - ((screenHeight * .1)/2), screenWidth * .25, screenHeight * .1};
     bool mouseOnText = false;
 
     int framesCounter = 0;
@@ -52,7 +62,7 @@ int main() {
                 }
                 inputText[letterCount] = '\0';
             }
-            if (IsKeyPressed(KEY_ENTER)) {
+            if (IsKeyPressed(KEY_ESCAPE)) {
                 shouldExit = true;
             }
         } else {
@@ -67,24 +77,30 @@ int main() {
 
         BeginDrawing();
             ClearBackground(RAYWHITE);
-            DrawText("PLACE MOUSE OVER INPUT BOX!", 240, 140, 20, GRAY);
+            DrawText("PLACE MOUSE OVER INPUT BOX!", screenWidth * .5 - (MeasureText("PLACE MOUSE OVER INPUT BOX!", 20)/2), screenHeight * .2 - 20, 20, GRAY);
             DrawRectangleRec(textBox, LIGHTGRAY);
+
+            for (int i = 0; i < bookASCII.size(); i++) {
+                DrawTextEx(roboto, bookASCII.at(i).c_str(), {static_cast<float>(screenWidth/2.0f) - MeasureText("   /         /,", 50)/2, static_cast<float>(screenHeight * .35f + (i * 50))}, 50.0f, 7.5f, BLACK);
+            }
+
             if (mouseOnText) {
                 DrawRectangleLines((int) textBox.x, (int) textBox.y, (int) textBox.width, (int) textBox.height, RED);
             } else {
                 DrawRectangleLines((int) textBox.x, (int) textBox.y, (int) textBox.width, (int) textBox.height, RED);
             }
-            DrawText(inputText, (int) textBox.x+5, (int) textBox.y+8, 40, MAROON);
+            DrawText(inputText, (int) textBox.x+9, (int) textBox.y+28, 64, MAROON);
 
-            DrawText(TextFormat("INPUT CHARS: %i/%i", letterCount, MAX_INPUT_CHARS), 315, 250, 20, DARKGRAY);
+            DrawText(TextFormat("INPUT CHARS: %i/%i", letterCount, MAX_INPUT_CHARS), screenWidth * .5 - MeasureText("INPUT CHARS: 0/9", 20)/2, screenHeight * .3, 20, DARKGRAY);
 
             if (mouseOnText) {
                 if (letterCount < MAX_INPUT_CHARS) {
                     if (((framesCounter/20)%2) == 0) {
-                        DrawText("_", (int) textBox.x + 8 + MeasureText(inputText, 40), (int) textBox.y + 12, 40, MAROON);
+                        DrawText("_", (int) textBox.x + 8 + MeasureText(inputText, 72), (int) textBox.y + 45, 72, MAROON);
                     }
                 }
             }
+
 
         EndDrawing();
     }
