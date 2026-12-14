@@ -80,6 +80,7 @@ int main() {
             ClearBackground(RAYWHITE);
             DrawText("PLACE MOUSE OVER INPUT BOX!", screenWidth * .5 - (MeasureText("PLACE MOUSE OVER INPUT BOX!", 20)/2), screenHeight * .2 - 20, 20, GRAY);
             DrawRectangleRec(textBox, LIGHTGRAY);
+            
             //============ascii
             for (int i = 0; i < bookASCII.size(); i++) {
                 // MeasureTextEx returns a vector (x,y) of size of font
