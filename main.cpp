@@ -9,11 +9,11 @@ using namespace std;
 
 int main() {
 
-    cout << "Hello world!";
+    cout << "Hello world!\n";
 
     const int screenWidth = 1440;
     const int screenHeight = 1080;
-
+    
     vector<string> bookASCII = getAscii("resources/text/book.txt");
 
     for (string line : bookASCII) {
@@ -21,10 +21,11 @@ int main() {
     }
 
     InitWindow(screenWidth, screenHeight, "Entering Text");
-    SetTargetFPS(30);
-
-    Font roboto = LoadFont("resources/font/Roboto-VariableFont_wdth,wght.ttf");
-    SetTextureFilter(roboto.texture, TEXTURE_FILTER_BILINEAR);
+    SetTargetFPS(60);
+    
+    //LoadFontEx loads the font, default font size, and range of characters from 0 to 250
+    Font consola = LoadFontEx("resources/font/consola.ttf", 50, 0, 250);
+    SetTextureFilter(consola.texture, TEXTURE_FILTER_BILINEAR);
 
     char inputText[MAX_INPUT_CHARS + 1] = "\0"; // we factor in an extra space for null terminator
     int letterCount = 0;
@@ -79,11 +80,14 @@ int main() {
             ClearBackground(RAYWHITE);
             DrawText("PLACE MOUSE OVER INPUT BOX!", screenWidth * .5 - (MeasureText("PLACE MOUSE OVER INPUT BOX!", 20)/2), screenHeight * .2 - 20, 20, GRAY);
             DrawRectangleRec(textBox, LIGHTGRAY);
-
+            //============ascii
             for (int i = 0; i < bookASCII.size(); i++) {
-                DrawTextEx(roboto, bookASCII.at(i).c_str(), {static_cast<float>(screenWidth/2.0f) - MeasureText("   /         /,", 50)/2, static_cast<float>(screenHeight * .35f + (i * 50))}, 50.0f, 7.5f, BLACK);
+                // MeasureTextEx returns a vector (x,y) of size of font
+                DrawTextEx(consola, bookASCII.at(i).c_str(), {static_cast<float>(screenWidth/2.0f) - MeasureTextEx(consola, "   /         /,", 50, 0).x/2, static_cast<float>(screenHeight * .35f + (i * 58))}, 50.0f, 0.0f, BLACK);
             }
 
+
+            //=====
             if (mouseOnText) {
                 DrawRectangleLines((int) textBox.x, (int) textBox.y, (int) textBox.width, (int) textBox.height, RED);
             } else {
@@ -121,3 +125,10 @@ bool IsAnyKeyPressed() {
     }
     return keyPressed;
 }
+
+
+
+
+//  cmake -B build -G "MinGW Makefiles" -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+//  cmake --build build
+//  .\build\main.exe
