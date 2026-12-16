@@ -9,7 +9,7 @@ bool inputscr = true;
 bool loading = false;
 bool mainscr = false;
 
-void keyPress(char inputText[], int& letterCount);
+void inputKeyPress(char inputText[], int& letterCount, Rectangle& textBox, bool& mouseOnText, int& framesCounter);
 
 int main() {
 
@@ -45,7 +45,7 @@ int main() {
     while (!WindowShouldClose()) {
         
         if (inputscr && !loading && !mainscr) {
-
+            inputKeyPress(inputText, letterCount, textBox, mouseOnText, framesCounter);
         } else if (!inputscr && loading && !mainscr) {
 
         } else if (!inputscr && !loading && mainscr) {
@@ -54,53 +54,57 @@ int main() {
             cout << "\n\n\nERROR\n\n\n";
         }
 
+        BeginDrawing();
+            ClearBackground(RAYWHITE);
+                if (inputscr && !loading && !mainscr) {
+                    
+                } else if (!inputscr && loading && !mainscr) {
 
-        if (CheckCollisionPointRec(GetMousePosition(), textBox)) {
-            mouseOnText = true;
-        } else {
-            mouseOnText = false;
-        }
+                } else if (!inputscr && !loading && mainscr) {
 
-        if (mouseOnText) {
-            SetMouseCursor(MOUSE_CURSOR_IBEAM);
-            keyPress(inputText, letterCount);
-  
-        } else {
-            SetMouseCursor(MOUSE_CURSOR_DEFAULT);
-        }
+                } else {
+                    cout << "\n\n\nERROR\n\n\n";
+                }
 
-        if (mouseOnText) {
-            framesCounter++;
-        } else {
-            framesCounter = 0;
-        }
-
-
-
-
-
-
+        EndDrawing();
     }
 }
 
 
 //apparently you cannot reference arrays, passing them into functions already passes their memory address apparently.
-void keyPress(char inputText[], int& letterCount) {
-    int key = GetCharPressed();
-    while (key > 0) { 
-        if ((key >= 32) && (key <= 125) && (letterCount < MAX_INPUT_CHARS)) { 
-            inputText[letterCount] = (char) key;
-            inputText[letterCount+1] = '\0'; 
-            letterCount++;
-        }
-        key = GetCharPressed();
+void inputKeyPress(char inputText[], int& letterCount, Rectangle& textBox, bool& mouseOnText, int& framesCounter) {
+    if (CheckCollisionPointRec(GetMousePosition(), textBox)) {
+        mouseOnText = true;
+    } else {
+        mouseOnText = false;
     }
-    if (IsKeyPressed(KEY_BACKSPACE)) {
-        letterCount--;
-        if (letterCount < 0) {
-            letterCount = 0;
+
+    if (mouseOnText) {
+        SetMouseCursor(MOUSE_CURSOR_IBEAM);
+        int key = GetCharPressed();
+        while (key > 0) { 
+            if ((key >= 32) && (key <= 125) && (letterCount < MAX_INPUT_CHARS)) { 
+                inputText[letterCount] = (char) key;
+                inputText[letterCount+1] = '\0'; 
+                letterCount++;
+            }
+            key = GetCharPressed();
         }
-        inputText[letterCount] = '\0';
+        if (IsKeyPressed(KEY_BACKSPACE)) {
+            letterCount--;
+            if (letterCount < 0) {
+                letterCount = 0;
+            }
+            inputText[letterCount] = '\0';
+        }
+
+    } else {
+        SetMouseCursor(MOUSE_CURSOR_DEFAULT);
     }
-  
+
+    if (mouseOnText) {
+        framesCounter++;
+    } else {
+        framesCounter = 0;
+    }  
 }
