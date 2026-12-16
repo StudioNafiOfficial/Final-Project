@@ -23,10 +23,10 @@ vector<string> getAscii(string filePath) {
     return asciiText;
 }
 
-int asciiSize(vector<string> file, Font consola, float fontSize) {
+int asciiSize(vector<string> file, float fontSize, Font font) {
     int max = 0;
     for (string line : file) {
-        int c = MeasureTextEx(consola, line.c_str(), fontSize, 0.0f).x;
+        int c = MeasureTextEx(font, line.c_str(), fontSize, 0.0f).x;
         if (c > max){
             max = c;
         }

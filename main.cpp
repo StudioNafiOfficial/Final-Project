@@ -11,7 +11,7 @@ bool mainscr = false;
 
 void inputKeyPress(char inputText[], int& letterCount, Rectangle& textBox, bool& mouseOnText, int& framesCounter);
 void inputScrF(const int& screenWidth, const int& screenHeight, char inputText[], int& letterCount, Rectangle& textBox, bool& mouseOnText, int& framesCounter, string& characterName);
-void loadingScrF(const float fontSize, Font consola);
+void loadingScrF(const int& screenWidth, const int& screenHeight, vector<vector<string>>& bookASCII, vector<int>& bookWidths, const float fontSize, Font font);
 void mainScrF();
 
 
@@ -41,6 +41,9 @@ int main() {
     //vector<string> bookFiles = {"book1", "book2", "book3", "book4", "book5", "book6", "book7", "book8", "book9", "book10", "book11", "book12", "book13", "book14", "book15", "book16", "book17", "book18", "book19", "book20", "book21", "book22", "book23", "book24", "book25", "book26", "book27", "book28", "book29", "book30"};
     const float fontSize = 50.0f;
 
+    vector<vector<string>> bookASCII;
+    vector<int> bookWidths(30);
+
     //========================================== MAIN SCREEN VARIABLES ===========================================
 
     string characterName = "";
@@ -65,7 +68,7 @@ int main() {
                 if (inputscr && !loading && !mainscr) {
                     inputScrF(screenWidth, screenHeight, inputText, letterCount, textBox, mouseOnText, framesCounter, characterName);
                 } else if (!inputscr && loading && !mainscr) {
-                    loadingScrF(fontSize, consola); //to do
+                    loadingScrF(screenWidth, screenHeight, bookASCII, bookWidths, fontSize, consola); //to do
                 } else if (!inputscr && !loading && mainscr) {
                     mainScrF(); //to do
                 } else {
@@ -89,7 +92,7 @@ int main() {
 
 
 void inputScrF(const int& screenWidth, const int& screenHeight, char inputText[], int& letterCount, Rectangle& textBox, bool& mouseOnText, int& framesCounter, string& characterName) {
-    DrawText("Enter Character Name", screenWidth * .5 - (MeasureText("Enter Character Name", 20)/2), screenHeight * .2 - 20, 20, GRAY);
+    DrawText("Enter Your Character Name", screenWidth * .5 - (MeasureText("Enter Your Character Name", 20)/2), screenHeight * .2 - 20, 20, GRAY);
     DrawRectangleRec(textBox, LIGHTGRAY);
 
     if (mouseOnText) {
@@ -123,30 +126,31 @@ void inputScrF(const int& screenWidth, const int& screenHeight, char inputText[]
     }
 }
 
-void loadingScrF(const float fontSize, Font consola) {
+void loadingScrF(const int& screenWidth, const int& screenHeight, vector<vector<string>>& bookASCII, vector<int>& bookWidths, const float fontSize, Font font) {
     //ascii animation
-    vector<vector<string>> bookASCII(30);
-    vector<int> bookWidths(30);
-
-    for (unsigned int i = 1; i <= 30; i++) {
-        string temp1 = "resources/text/BookAscii/book";
-        temp1 += i;
-        temp1 += ".txt";
-        vector<string> bookTemp = getAscii(temp1);
-        bookASCII.at(i) = bookTemp;
-        bookWidths.at(i) = asciiSize(bookTemp, consola, fontSize);
-    
+    if (bookASCII.size() < 30) {
+        for (int i = 1; i <= 30; i++) {
+            string temp1 = "resources/text/BookAscii/book";
+            temp1 += to_string(i);
+            temp1 += ".txt";
+            vector<string> bookTemp = getAscii(temp1);
+            cout << temp1 << endl;
+            
+            bookASCII.push_back(bookTemp);
+            bookWidths.at(i - 1) = asciiSize(bookTemp, fontSize, font);
+        }
     }
 
-    // for (string line : bookASCII) {
-    //     cout << line << endl;
-    // }
+    for (unsigned int i = 0; i < bookASCII.at(0).size(); i++) {
+        DrawTextEx(font, bookASCII.at(0).at(i).c_str(), {static_cast<float>(screenWidth/2.0f) - bookWidths.at(0)/2, static_cast<float>(screenHeight * .35f + (i * 58))}, 50.0f, 0.0f, BLACK);
+    }
 }
 
 void mainScrF() {}
 
 
 
+//========================================================================================================================
 
 //apparently you cannot reference arrays, passing them into functions already passes their memory address apparently.
 void inputKeyPress(char inputText[], int& letterCount, Rectangle& textBox, bool& mouseOnText, int& framesCounter) {
