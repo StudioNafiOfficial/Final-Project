@@ -11,7 +11,7 @@ bool mainscr = false;
 
 void inputKeyPress(char inputText[], int& letterCount, Rectangle& textBox, bool& mouseOnText, int& framesCounter);
 void inputScrF(const int& screenWidth, const int& screenHeight, char inputText[], int& letterCount, Rectangle& textBox, bool& mouseOnText, int& framesCounter, string& characterName);
-void loadingScrF(vector<string>& bookFiles, const float fontSize, Font consola);
+void loadingScrF(const float fontSize, Font consola);
 void mainScrF();
 
 
@@ -38,7 +38,7 @@ int main() {
 
     //========================================= LOADING SCREEN VARIABLES =========================================
 
-    vector<string> bookFiles = {"book1", "book2", "book3", "book4", "book5", "book6", "book7", "book8", "book9", "book10", "book11", "book12", "book13", "book14", "book15", "book16", "book17", "book18", "book19", "book20", "book21", "book22", "book23", "book24", "book25", "book26", "book27", "book28", "book29", "book30"};
+    //vector<string> bookFiles = {"book1", "book2", "book3", "book4", "book5", "book6", "book7", "book8", "book9", "book10", "book11", "book12", "book13", "book14", "book15", "book16", "book17", "book18", "book19", "book20", "book21", "book22", "book23", "book24", "book25", "book26", "book27", "book28", "book29", "book30"};
     const float fontSize = 50.0f;
 
     //========================================== MAIN SCREEN VARIABLES ===========================================
@@ -65,7 +65,7 @@ int main() {
                 if (inputscr && !loading && !mainscr) {
                     inputScrF(screenWidth, screenHeight, inputText, letterCount, textBox, mouseOnText, framesCounter, characterName);
                 } else if (!inputscr && loading && !mainscr) {
-                    loadingScrF(bookFiles, fontSize, consola); //to do
+                    loadingScrF(fontSize, consola); //to do
                 } else if (!inputscr && !loading && mainscr) {
                     mainScrF(); //to do
                 } else {
@@ -123,14 +123,14 @@ void inputScrF(const int& screenWidth, const int& screenHeight, char inputText[]
     }
 }
 
-void loadingScrF(vector<string>& bookFiles, const float fontSize, Font consola) {
+void loadingScrF(const float fontSize, Font consola) {
     //ascii animation
     vector<vector<string>> bookASCII(30);
     vector<int> bookWidths(30);
 
-    for (unsigned int i = 0; i < bookFiles.size(); i++) {
-        string temp1 = "resources/text/BookAscii/";
-        temp1 += bookFiles.at(i);
+    for (unsigned int i = 1; i <= 30; i++) {
+        string temp1 = "resources/text/BookAscii/book";
+        temp1 += i;
         temp1 += ".txt";
         vector<string> bookTemp = getAscii(temp1);
         bookASCII.at(i) = bookTemp;
