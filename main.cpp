@@ -20,7 +20,7 @@ int main() {
     const int screenWidth = 1440;
     const int screenHeight = 1080;
 
-    vector<string> bookASCII = getAscii("resources/text/book.txt");
+    vector<string> bookASCII = getAscii("resources/text/BookAscii/book.txt");
 
     for (string line : bookASCII) {
         cout << line << endl;
