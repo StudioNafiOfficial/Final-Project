@@ -10,6 +10,9 @@ bool loading = false;
 bool mainscr = false;
 
 void inputKeyPress(char inputText[], int& letterCount, Rectangle& textBox, bool& mouseOnText, int& framesCounter);
+void inputScrF(const int& screenWidth, const int& screenHeight, char inputText[], int& letterCount, Rectangle& textBox, bool& mouseOnText, int& framesCounter);
+void loadingScrF();
+void mainScrF();
 
 int main() {
 
@@ -21,7 +24,8 @@ int main() {
     for (string line : bookASCII) {
         cout << line << endl;
     }
-
+    
+    //==========================================
     InitWindow(screenWidth, screenHeight, "Entering Text");
     SetTargetFPS(60);
 
@@ -30,7 +34,7 @@ int main() {
 
 
 
-    //========== INPUT SCR
+    //========================================== INPUT SCREEN VARIABLES ==========================================
 
     char inputText[MAX_INPUT_CHARS + 1] = "\0"; // we factor in an extra space for null terminator
     int letterCount = 0;
@@ -41,7 +45,7 @@ int main() {
     int framesCounter = 0;
 
 
-    //================================================== WINDOW ================================
+    //================================================== WINDOW ==================================================
     while (!WindowShouldClose()) {
         
         if (inputscr && !loading && !mainscr) {
@@ -57,7 +61,7 @@ int main() {
         BeginDrawing();
             ClearBackground(RAYWHITE);
                 if (inputscr && !loading && !mainscr) {
-                    
+                    inputScrF(screenWidth, screenHeight, inputText, letterCount, textBox, mouseOnText, framesCounter);
                 } else if (!inputscr && loading && !mainscr) {
 
                 } else if (!inputscr && !loading && mainscr) {
@@ -69,6 +73,38 @@ int main() {
         EndDrawing();
     }
 }
+
+void inputScrF(const int& screenWidth, const int& screenHeight, char inputText[], int& letterCount, Rectangle& textBox, bool& mouseOnText, int& framesCounter) {
+    DrawText("PLACE MOUSE OVER INPUT BOX!", screenWidth * .5 - (MeasureText("PLACE MOUSE OVER INPUT BOX!", 20)/2), screenHeight * .2 - 20, 20, GRAY);
+    DrawRectangleRec(textBox, LIGHTGRAY);
+
+    if (mouseOnText) {
+        DrawRectangleLines((int) textBox.x, (int) textBox.y, (int) textBox.width, (int) textBox.height, BLACK);
+    } else {
+        DrawRectangleLines((int) textBox.x, (int) textBox.y, (int) textBox.width, (int) textBox.height, BLACK);
+    }
+    DrawText(inputText, (int) textBox.x+9, (int) textBox.y+28, 64, BLACK);
+
+    DrawText(TextFormat("INPUT CHARS: %i/%i", letterCount, MAX_INPUT_CHARS), screenWidth * .5 - MeasureText("INPUT CHARS: 0/9", 20)/2, screenHeight * .3, 20, DARKGRAY);
+
+    if (mouseOnText) {
+        if (letterCount < MAX_INPUT_CHARS) {
+            if (((framesCounter/20)%2) == 0) {
+                DrawText("_", (int) textBox.x + 8 + MeasureText(inputText, 72), (int) textBox.y + 45, 72, BLACK);
+            }
+        }
+    }
+
+
+}
+
+
+
+
+void loadingScrF() {}
+void mainScrF() {}
+
+
 
 
 //apparently you cannot reference arrays, passing them into functions already passes their memory address apparently.
