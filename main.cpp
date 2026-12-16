@@ -11,9 +11,9 @@ bool loading = false;
 bool mainscr = false;
 
 void inputKeyPress(char inputText[], int& letterCount, Rectangle& textBox, bool& mouseOnText, int& framesCounter);
-void inputScrF(const int& screenWidth, const int& screenHeight, char inputText[], int& letterCount, Rectangle& textBox, bool& mouseOnText, int& framesCounter, string& characterName);
+void inputScrF(const int& screenWidth, const int& screenHeight, char inputText[], int& letterCount, Rectangle& textBox, bool& mouseOnText, int& framesCounter, string& characterName, string& welcome);
 void loadingScrF(const int& screenWidth, const int& screenHeight, vector<vector<string>>& bookASCII, vector<int>& bookWidths, const float fontSize, Font font, float& frame, int& cframe);
-void mainScrF();
+void mainScrF(string& welcome);
 
 
 int main() {
@@ -51,7 +51,7 @@ int main() {
     //========================================== MAIN SCREEN VARIABLES ===========================================
 
     string characterName = "";
-
+    string welcome = "Welcome, ";
 
 
     //================================================== WINDOW ==================================================
@@ -70,11 +70,11 @@ int main() {
         BeginDrawing();
             ClearBackground(RAYWHITE);
                 if (inputscr && !loading && !mainscr) {
-                    inputScrF(screenWidth, screenHeight, inputText, letterCount, textBox, mouseOnText, framesCounter, characterName);
+                    inputScrF(screenWidth, screenHeight, inputText, letterCount, textBox, mouseOnText, framesCounter, characterName, welcome);
                 } else if (!inputscr && loading && !mainscr) {
-                    loadingScrF(screenWidth, screenHeight, bookASCII, bookWidths, fontSize, consola, frame, cframe); //to do
+                    loadingScrF(screenWidth, screenHeight, bookASCII, bookWidths, fontSize, consola, frame, cframe);
                 } else if (!inputscr && !loading && mainscr) {
-                    mainScrF(); //to do
+                    mainScrF(welcome); //to do
                 } else {
                     cout << "\n\n\nERROR\n\n\n";
                 }
@@ -95,7 +95,7 @@ int main() {
 
 
 
-void inputScrF(const int& screenWidth, const int& screenHeight, char inputText[], int& letterCount, Rectangle& textBox, bool& mouseOnText, int& framesCounter, string& characterName) {
+void inputScrF(const int& screenWidth, const int& screenHeight, char inputText[], int& letterCount, Rectangle& textBox, bool& mouseOnText, int& framesCounter, string& characterName, string& welcome) {
     DrawText("Enter Your Character Name", screenWidth * .5 - (MeasureText("Enter Your Character Name", 20)/2), screenHeight * .2 - 20, 20, GRAY);
     DrawRectangleRec(textBox, LIGHTGRAY);
 
@@ -123,6 +123,7 @@ void inputScrF(const int& screenWidth, const int& screenHeight, char inputText[]
                 characterName += inputText[i];
             }
         }
+        welcome += characterName + "!";
 
         inputscr = false;
         loading = true;
@@ -145,6 +146,13 @@ void loadingScrF(const int& screenWidth, const int& screenHeight, vector<vector<
     } else if (((frame > 0.07f) && (cframe != 0)) && (cframe < 29)) {
         cframe++;
         frame = 0.0f;
+    } else if ((frame > 1.0f) && (cframe == 29)){
+        cout << "Finished Loading!" << endl;
+        frame = 0.0f;
+        
+        inputscr = false;
+        loading = false;
+        mainscr = true;
     }
 
     //for (unsigned int i = 0; i < bookASCII.size(); i++) {
@@ -154,7 +162,10 @@ void loadingScrF(const int& screenWidth, const int& screenHeight, vector<vector<
     //}
 }
 
-void mainScrF() {}
+
+void mainScrF(string& welcome) {
+    DrawText(welcome.c_str(), 5, 5, 30, BLACK);
+}
 
 
 
