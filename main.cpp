@@ -3,16 +3,17 @@
 #include "functions.cpp"
 using namespace std;
 
-#define MAX_INPUT_CHARS     9
+#define MAX_INPUT_CHARS 15
 
 bool inputscr = true;
 bool loading = false;
 bool mainscr = false;
 
 void inputKeyPress(char inputText[], int& letterCount, Rectangle& textBox, bool& mouseOnText, int& framesCounter);
-void inputScrF(const int& screenWidth, const int& screenHeight, char inputText[], int& letterCount, Rectangle& textBox, bool& mouseOnText, int& framesCounter);
+void inputScrF(const int& screenWidth, const int& screenHeight, char inputText[], int& letterCount, Rectangle& textBox, bool& mouseOnText, int& framesCounter, string& characterName);
 void loadingScrF();
 void mainScrF();
+
 
 int main() {
 
@@ -25,24 +26,30 @@ int main() {
         cout << line << endl;
     }
     
-    //==========================================
-    InitWindow(screenWidth, screenHeight, "Entering Text");
+    //========================================== Initialization
+    InitWindow(screenWidth, screenHeight, "Text Based Adventure Game (Colorized)");
     SetTargetFPS(60);
 
     Font consola = LoadFontEx("resources/font/consola.ttf", 50, 0, 250);
     SetTextureFilter(consola.texture, TEXTURE_FILTER_BILINEAR);
 
 
-
     //========================================== INPUT SCREEN VARIABLES ==========================================
 
-    char inputText[MAX_INPUT_CHARS + 1] = "\0"; // we factor in an extra space for null terminator
+    char inputText[MAX_INPUT_CHARS + 1] = "\0";
     int letterCount = 0;
-
-    Rectangle textBox = {screenWidth * .5 - ((screenWidth * .25)/2), screenHeight * .25 - ((screenHeight * .1)/2), screenWidth * .25, screenHeight * .1};
+    Rectangle textBox = {screenWidth * .5 - ((screenWidth * .357)/2), screenHeight * .25 - ((screenHeight * .1)/2), screenWidth * .357, screenHeight * .1};
     bool mouseOnText = false;
-
     int framesCounter = 0;
+
+    //========================================= LOADING SCREEN VARIABLES =========================================
+
+
+
+    //========================================== MAIN SCREEN VARIABLES ===========================================
+
+    string characterName = "";
+
 
 
     //================================================== WINDOW ==================================================
@@ -61,21 +68,33 @@ int main() {
         BeginDrawing();
             ClearBackground(RAYWHITE);
                 if (inputscr && !loading && !mainscr) {
-                    inputScrF(screenWidth, screenHeight, inputText, letterCount, textBox, mouseOnText, framesCounter);
+                    inputScrF(screenWidth, screenHeight, inputText, letterCount, textBox, mouseOnText, framesCounter, characterName);
                 } else if (!inputscr && loading && !mainscr) {
-
+                    loadingScrF(); //to do
                 } else if (!inputscr && !loading && mainscr) {
-
+                    mainScrF(); //to do
                 } else {
                     cout << "\n\n\nERROR\n\n\n";
                 }
 
         EndDrawing();
     }
+
+
+    return 0;
 }
 
-void inputScrF(const int& screenWidth, const int& screenHeight, char inputText[], int& letterCount, Rectangle& textBox, bool& mouseOnText, int& framesCounter) {
-    DrawText("PLACE MOUSE OVER INPUT BOX!", screenWidth * .5 - (MeasureText("PLACE MOUSE OVER INPUT BOX!", 20)/2), screenHeight * .2 - 20, 20, GRAY);
+
+
+
+
+//=============================== FUNCTIONS, TO BE TRANSFERED INTO functions.cpp FILE LATER ===============================
+
+
+
+
+void inputScrF(const int& screenWidth, const int& screenHeight, char inputText[], int& letterCount, Rectangle& textBox, bool& mouseOnText, int& framesCounter, string& characterName) {
+    DrawText("Enter Character Name", screenWidth * .5 - (MeasureText("Enter Character Name", 20)/2), screenHeight * .2 - 20, 20, GRAY);
     DrawRectangleRec(textBox, LIGHTGRAY);
 
     if (mouseOnText) {
@@ -83,25 +102,36 @@ void inputScrF(const int& screenWidth, const int& screenHeight, char inputText[]
     } else {
         DrawRectangleLines((int) textBox.x, (int) textBox.y, (int) textBox.width, (int) textBox.height, BLACK);
     }
-    DrawText(inputText, (int) textBox.x+9, (int) textBox.y+28, 64, BLACK);
+    DrawText(inputText, (int) textBox.x+9, (int) textBox.y+45, 42, BLACK);
 
-    DrawText(TextFormat("INPUT CHARS: %i/%i", letterCount, MAX_INPUT_CHARS), screenWidth * .5 - MeasureText("INPUT CHARS: 0/9", 20)/2, screenHeight * .3, 20, DARKGRAY);
+    DrawText(TextFormat("Input Characters: %i/%i", letterCount, MAX_INPUT_CHARS), screenWidth * .5 - MeasureText("Input Characters: 0/15", 20)/2, screenHeight * .3, 20, DARKGRAY);
 
     if (mouseOnText) {
         if (letterCount < MAX_INPUT_CHARS) {
             if (((framesCounter/20)%2) == 0) {
-                DrawText("_", (int) textBox.x + 8 + MeasureText(inputText, 72), (int) textBox.y + 45, 72, BLACK);
+                DrawText("_", (int) textBox.x + 12 + MeasureText(inputText, 42), (int) textBox.y + 45, 50, BLACK);
             }
         }
     }
 
 
+    if (IsKeyPressed(KEY_ENTER) && inputText[0] != '\0') {
+        for(int i = 0; i < MAX_INPUT_CHARS; i++) {
+            if(inputText[i] != '\0') {
+                characterName += inputText[i];
+            }
+        }
+
+        inputscr = false;
+        loading = true;
+        mainscr = false;
+    }
 }
 
+void loadingScrF() {
+    //ascii animation
+}
 
-
-
-void loadingScrF() {}
 void mainScrF() {}
 
 
