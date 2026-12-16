@@ -1,6 +1,7 @@
 #include <iostream>
 #include "raylib.h"
 #include "functions.cpp"
+
 using namespace std;
 
 #define MAX_INPUT_CHARS 15
@@ -11,7 +12,7 @@ bool mainscr = false;
 
 void inputKeyPress(char inputText[], int& letterCount, Rectangle& textBox, bool& mouseOnText, int& framesCounter);
 void inputScrF(const int& screenWidth, const int& screenHeight, char inputText[], int& letterCount, Rectangle& textBox, bool& mouseOnText, int& framesCounter, string& characterName);
-void loadingScrF(const int& screenWidth, const int& screenHeight, vector<vector<string>>& bookASCII, vector<int>& bookWidths, const float fontSize, Font font);
+void loadingScrF(const int& screenWidth, const int& screenHeight, vector<vector<string>>& bookASCII, vector<int>& bookWidths, const float fontSize, Font font, float& frame, int& cframe);
 void mainScrF();
 
 
@@ -44,6 +45,9 @@ int main() {
     vector<vector<string>> bookASCII;
     vector<int> bookWidths(30);
 
+    float frame = 0.0f;
+    int cframe = 0;
+
     //========================================== MAIN SCREEN VARIABLES ===========================================
 
     string characterName = "";
@@ -68,7 +72,7 @@ int main() {
                 if (inputscr && !loading && !mainscr) {
                     inputScrF(screenWidth, screenHeight, inputText, letterCount, textBox, mouseOnText, framesCounter, characterName);
                 } else if (!inputscr && loading && !mainscr) {
-                    loadingScrF(screenWidth, screenHeight, bookASCII, bookWidths, fontSize, consola); //to do
+                    loadingScrF(screenWidth, screenHeight, bookASCII, bookWidths, fontSize, consola, frame, cframe); //to do
                 } else if (!inputscr && !loading && mainscr) {
                     mainScrF(); //to do
                 } else {
@@ -126,24 +130,28 @@ void inputScrF(const int& screenWidth, const int& screenHeight, char inputText[]
     }
 }
 
-void loadingScrF(const int& screenWidth, const int& screenHeight, vector<vector<string>>& bookASCII, vector<int>& bookWidths, const float fontSize, Font font) {
+void loadingScrF(const int& screenWidth, const int& screenHeight, vector<vector<string>>& bookASCII, vector<int>& bookWidths, const float fontSize, Font font, float& frame, int& cframe) {
     //ascii animation
+    float dt = GetFrameTime();
+
     if (bookASCII.size() < 30) {
-        for (int i = 1; i <= 30; i++) {
-            string temp1 = "resources/text/BookAscii/book";
-            temp1 += to_string(i);
-            temp1 += ".txt";
-            vector<string> bookTemp = getAscii(temp1);
-            cout << temp1 << endl;
-            
-            bookASCII.push_back(bookTemp);
-            bookWidths.at(i - 1) = asciiSize(bookTemp, fontSize, font);
-        }
+        populateBookASCII(bookASCII, bookWidths, fontSize, font);
     }
 
-    for (unsigned int i = 0; i < bookASCII.at(0).size(); i++) {
-        DrawTextEx(font, bookASCII.at(0).at(i).c_str(), {static_cast<float>(screenWidth/2.0f) - bookWidths.at(0)/2, static_cast<float>(screenHeight * .35f + (i * 58))}, 50.0f, 0.0f, BLACK);
+    frame += dt;          //if cframe < 30, when cframe = 29, it will iterate one more time and push it to 30 which does not exist
+    if ((frame > 1.0f) && (cframe < 29)) {
+        cframe++;
+        frame = 0.0f;
+    } else if (((frame > 0.07f) && (cframe != 0)) && (cframe < 29)) {
+        cframe++;
+        frame = 0.0f;
     }
+
+    //for (unsigned int i = 0; i < bookASCII.size(); i++) {
+    for (unsigned int j = 0; j < bookASCII.at(cframe).size(); j++) { //- (bookWidths.at(0)/2.0f)
+        DrawTextEx(font, bookASCII.at(cframe).at(j).c_str(), {(float)(screenWidth/2.0f - (bookWidths.at(cframe)/2.0f)) , (float)(screenHeight * 0.2f + (j * 58))}, 50.0f, 0.0f, BLACK);
+    }
+    //}
 }
 
 void mainScrF() {}

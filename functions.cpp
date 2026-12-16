@@ -33,3 +33,15 @@ int asciiSize(vector<string> file, float fontSize, Font font) {
     }
     return max;
 }
+
+void populateBookASCII(vector<vector<string>>& bookASCII, vector<int>& bookWidths, const float fontSize, Font font) {
+    for (int i = 1; i <= 30; i++) {
+        string temp1 = "resources/text/BookAscii/book";
+        temp1 += to_string(i);
+        temp1 += ".txt";
+        vector<string> bookTemp = getAscii(temp1);
+        //cout << temp1 << endl;
+        bookASCII.push_back(bookTemp);
+        bookWidths.at(i - 1) = asciiSize(bookTemp, fontSize, font);
+    }
+}
