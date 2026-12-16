@@ -90,18 +90,18 @@ int main() {
 
             //=====
             if (mouseOnText) {
-                DrawRectangleLines((int) textBox.x, (int) textBox.y, (int) textBox.width, (int) textBox.height, RED);
+                DrawRectangleLines((int) textBox.x, (int) textBox.y, (int) textBox.width, (int) textBox.height, BLACK);
             } else {
-                DrawRectangleLines((int) textBox.x, (int) textBox.y, (int) textBox.width, (int) textBox.height, RED);
+                DrawRectangleLines((int) textBox.x, (int) textBox.y, (int) textBox.width, (int) textBox.height, BLACK);
             }
-            DrawText(inputText, (int) textBox.x+9, (int) textBox.y+28, 64, MAROON);
+            DrawText(inputText, (int) textBox.x+9, (int) textBox.y+28, 64, BLACK);
 
             DrawText(TextFormat("INPUT CHARS: %i/%i", letterCount, MAX_INPUT_CHARS), screenWidth * .5 - MeasureText("INPUT CHARS: 0/9", 20)/2, screenHeight * .3, 20, DARKGRAY);
 
             if (mouseOnText) {
                 if (letterCount < MAX_INPUT_CHARS) {
                     if (((framesCounter/20)%2) == 0) {
-                        DrawText("_", (int) textBox.x + 8 + MeasureText(inputText, 72), (int) textBox.y + 45, 72, MAROON);
+                        DrawText("_", (int) textBox.x + 8 + MeasureText(inputText, 72), (int) textBox.y + 45, 72, BLACK);
                     }
                 }
             }
