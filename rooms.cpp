@@ -52,6 +52,13 @@ string Room::ExitListString() const {
     return result;
 }
 
+bool Room::IsVisited() const {
+    return visited;
+}
+
+void Room::SetVisited(bool visited) {
+    this->visited = visited;
+}
 
 bool Room::HasSearchedLeaves() const {
     return searchedLeaves;
@@ -69,35 +76,78 @@ void Room::SetGateOpen(bool open) {
     this->gateOpen = open;
 }
 
+
+string RoomKey(int row, int col) {
+    return to_string(row) + "," + to_string(col);
+}
+
+vector<vector<char>> CreateMapGrid() {
+    /**
+     * F = Dense Forest
+     * H = Camp / Clearing
+     * S = Moonlit Shrine
+     * R = Sunken Ruins
+     * G = Iron Gate (locked until key is acquired)
+     */
+    return {
+        {
+            {'R', 'R', 'G', 'R', 'R'},
+            {'F', 'S', 'S', 'S', 'F'},
+            {'F', 'F', 'M', 'F', 'F'},
+            {'F', 'M', 'F', 'F', 'F'},
+            {'F', 'F', 'F', 'F', 'F'}
+        }
+    };
+}
+
 unordered_map<string, Room> CreateRooms() {
+    vector<vector<char>> grid = CreateMapGrid();
     unordered_map<string, Room> rooms;
-    Room forest{
-        "forest",
-        "THE DARK FOREST",
-        "You wake up on the cold, damp floor of a dark forest. Twisted trees block out "
-        "the moonlight. A pile of leaves sits to the east, and an iron gate stands to the north."
-    };
-    forest.SetExit("east", "clearing");
-    forest.SetExit("north", "gatehouse");
 
-    Room clearing{
-        "clearing",
-        "LEAFY CLEARING",
-        "A small patch of pale moonlight hits a mound of damp leaves. The dark forest "
-        "stretches back to the west."
-    };
-    clearing.SetExit("west", "forest");
+    for (int r = 0; r < kGridSize; ++r) {
+        for (int c = 0; c < kGridSize; ++c) {
+            char code = grid[r][c];
+            string biome;
+            string desc;
 
-    Room gatehouse(
-        "gatehouse",
-        "IRON GATEHOUSE",
-        "Stone pillars frame the northern exit. Beyond the bars, a gravel road leads to safety."
-    );
-    gatehouse.SetExit("south", "forest");
+            switch (code) {
+                case 'G':
+                    biome = "IRON GATE";
+                    desc = "Towering iron bars block the northern exit. A keyhole glints in the rusted lock.";
+                    break;
+                case 'R':
+                    biome = "ANCIENT RUINS";
+                    desc = "Broken pillars and mossy flagstones surround you in quiet silence.";
+                    break;
+                case 'S':
+                    biome = "MOONLIT SHRINE";
+                    desc = "Carved stones form a ring around a dry basin catching silver light.";
+                    break;
+                case 'M':
+                    biome = "LEAFY CAMP";
+                    desc = "A cold fire pit sits beside a thick pile of damp leaves.";
+                    break;
+                default:
+                    biome = "DARK FOREST";
+                    desc = "Twisted trunks crowd the path. Shadows shift between the roots.";
+                    break;
+            }
 
-    rooms.emplace(forest.GetID(), move(forest));
-    rooms.emplace(clearing.GetID(), move(clearing));
-    rooms.emplace(gatehouse.GetID(), move(gatehouse));
+            if (r == 4 && c == 2) {
+                desc = "You wake up on the cold forest floor at the southern edge. Try exploring north or east.";
+            }
+
+            string id = RoomKey(r, c);
+            Room room(id, biome + " (" + id + ")", desc);
+
+            if (r > 0) room.SetExit("north", RoomKey(r - 1, c));
+            if (r < kGridSize - 1) room.SetExit("south", RoomKey(r + 1, c));
+            if (c > 0) room.SetExit("west",  RoomKey(r, c - 1));
+            if (c < kGridSize - 1) room.SetExit("east",  RoomKey(r, c + 1));
+
+            rooms.emplace(id, move(room));
+        }
+    }
 
     return rooms;
-};
+}

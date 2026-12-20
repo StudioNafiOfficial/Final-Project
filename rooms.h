@@ -5,6 +5,7 @@
 #include <vector>
 using namespace std;
 
+constexpr int kGridSize = 5; // constexpr tells the compiler it can be evaluated at compile time
 
 class Room {
 
@@ -14,6 +15,7 @@ class Room {
         string description;
         unordered_map<string, string> exits; // direction -> target room ID
 
+        bool visited = false;
         bool searchedLeaves = false;
         bool gateOpen = false;
     
@@ -33,6 +35,9 @@ class Room {
         string ExitListString() const;
 
         // room-specific state
+        bool IsVisited() const;
+        void SetVisited(bool visited);
+
         bool HasSearchedLeaves() const;
         void SetSearchedLeaves(bool searched);
 
@@ -42,8 +47,13 @@ class Room {
 };
 
 struct GameState {
+    int row = 4; 
+    int col = 2; // starts at 2, 1
     string currentRoomId;
     bool hasKey = false;
+    bool escaped = false;
 };
 
+string RoomKey(int row, int col);
+vector<vector<char>> CreateMapGrid();
 unordered_map<string, Room> CreateRooms();

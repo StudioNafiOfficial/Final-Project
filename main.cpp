@@ -147,22 +147,28 @@ struct Terminal {
     }
 };
 
-static void PrintRoom(Terminal& terminal, const Room& room) {
-    terminal.Print("=== " + room.GetTitle() + " ===", GOLD);
-    terminal.Print("");
-    terminal.Print(room.GetDescription());
-    terminal.Print("Exits: " + room.ExitListString(), SKYBLUE);
-}
+static void PrintRoom(Terminal& terminal, const Room& room);
+static Color BiomeFill(char code, bool visited);
+static void DrawSidebarMap(
+    const vector<vector<char>>& grid,
+    const unordered_map<string, Room>& rooms,
+    const GameState& state,
+    Rectangle sidebar
+);
 
 int main() {
     InitWindow(800, 600, "Final");
     SetTargetFPS(60);
 
     Terminal terminal({ 10, 10, 520, 580 });
+    Rectangle sidebar = { 545, 10, 245, 580 };
 
+    vector<vector<char>> mapGrid = CreateMapGrid();
     unordered_map<string, Room> rooms = CreateRooms();
+
     GameState state;
-    state.currentRoomId = "forest";
+    state.currentRoomId = RoomKey(state.row, state.col);
+    rooms.at(state.currentRoomId).SetVisited(true);
 
     PrintRoom(terminal, rooms.at(state.currentRoomId));
     terminal.Print("Type 'help' for commands.", SKYBLUE);
@@ -183,29 +189,53 @@ int main() {
             if (!direction.empty()) {
                 if (!current.HasExit(direction)) {
                     terminal.Print("You can't go " + direction + " from here.", GRAY);
-                } else if (current.GetID() == "forest" && direction == "north" && !current.IsGateOpen()) {
-                    terminal.Print("The iron gate blocks the way north. Try 'open gate'.", RED);
                 } else {
-                    state.currentRoomId = current.GetExit(direction);
-                    PrintRoom(terminal, rooms.at(state.currentRoomId));
+                    int nextRow = state.row;
+                    int nextCol = state.col;
+                    if (direction == "north") nextRow--;
+                    else if (direction == "south") nextRow++;
+                    else if (direction == "west") nextCol--;
+                    else if (direction == "east") nextCol++;
+
+                    string nextId = RoomKey(nextRow, nextCol);
+                    Room& nextRoom = rooms.at(nextId);
+
+                    if (mapGrid[nextRow][nextCol] == 'G' && !nextRoom.IsGateOpen()) {
+                        terminal.Print("The iron gate blocks that tile. Try 'open gate'.", RED);
+                    } else {
+                        state.row = nextRow;
+                        state.col = nextCol;
+                        state.currentRoomId = nextId;
+                        nextRoom.SetVisited(true);
+                        PrintRoom(terminal, nextRoom);
+
+                        if (mapGrid[nextRow][nextCol] == 'G' && !state.escaped) {
+                            state.escaped = true;
+                            terminal.Print("You slip past the open iron gate onto the road to safety. YOU WIN!", GOLD);
+                        }
+                    }
                 }
             }
+
             else if (cmd == "help") {
                 terminal.Print("Commands: look, go <dir> (or north/south/east/west), search, take key, open gate", SKYBLUE);
             }
+
             else if (cmd == "look") {
                 PrintRoom(terminal, current);
             }
+
             else if (cmd == "search") {
-                if (current.GetID() == "clearing" && !state.hasKey) {
+                if (mapGrid[state.row][state.col] == 'M' && !state.hasKey) {
                     current.SetSearchedLeaves(true);
                     terminal.Print("You kick aside the leaves and spot a rusty key!", YELLOW);
                 } else {
                     terminal.Print("You don't find anything new here.");
                 }
             }
+
             else if (cmd == "take key") {
-                if (current.GetID() == "clearing" && current.HasSearchedLeaves() && !state.hasKey) {
+                if (mapGrid[state.row][state.col] == 'M' && current.HasSearchedLeaves() && !state.hasKey) {
                     state.hasKey = true;
                     terminal.Print("You picked up the rusty key.", GREEN);
                 } else if (state.hasKey) {
@@ -214,18 +244,48 @@ int main() {
                     terminal.Print("There is no key in plain sight here.");
                 }
             }
+            
             else if (cmd == "open gate") {
-                if (current.GetID() != "forest") {
-                    terminal.Print("There is no gate here.");
-                } else if (current.IsGateOpen()) {
-                    terminal.Print("The gate is already wide open.");
-                } else if (state.hasKey) {
-                    current.SetGateOpen(true);
-                    terminal.Print("The rusty key turns with a loud click. The iron gate swings open!", GOLD);
+                // check if you're on a neighboring tile
+                struct Neighbor { const char* dir; int dr; int dc; };
+                const Neighbor dirs[4] = {
+                    { "north", -1,  0 },
+                    { "south",  1,  0 },
+                    { "west",   0, -1 },
+                    { "east",   0,  1 }
+                };
+
+                int gateRow = -1;
+                int gateCol = -1;
+                string gateDir;
+
+                for (const auto& d : dirs) {
+                    int r = state.row + d.dr;
+                    int c = state.col + d.dc;
+                    if (r >= 0 && r < kGridSize && c >= 0 && c < kGridSize && mapGrid[r][c] == 'G') {
+                        gateRow = r;
+                        gateCol = c;
+                        gateDir = d.dir;
+                        break;
+                    }
+                }
+
+                if (gateRow == -1) {
+                    terminal.Print("There is no gate adjacent to you.", GRAY);
                 } else {
-                    terminal.Print("The gate is locked tight. You need a key.", RED);
+                    Room& gateRoom = rooms.at(RoomKey(gateRow, gateCol));
+                    if (gateRoom.IsGateOpen()) {
+                        terminal.Print("The gate to the " + gateDir + " is already wide open.");
+                    } else if (state.hasKey) {
+                        gateRoom.SetGateOpen(true);
+                        gateRoom.SetVisited(true); // reveals 'G' on the map once unlocked
+                        terminal.Print("The rusty key turns. The iron gate to the " + gateDir + " swings open!", GOLD);
+                    } else {
+                        terminal.Print("The gate to the " + gateDir + " is locked. Find a key in a camp ('M').", RED);
+                    }
                 }
             }
+            
             else {
                 terminal.Print("I don't understand '" + cmd + "'.", GRAY);
             }
@@ -234,9 +294,108 @@ int main() {
         BeginDrawing();
             ClearBackground(BLACK);
             terminal.Draw();
+            DrawSidebarMap(mapGrid, rooms, state, sidebar);
         EndDrawing();
     }
 
     CloseWindow();
     return 0;
+}
+
+static void PrintRoom(Terminal& terminal, const Room& room) {
+    terminal.Print("=== " + room.GetTitle() + " ===", GOLD);
+    terminal.Print("");
+    terminal.Print(room.GetDescription());
+    terminal.Print("Exits: " + room.ExitListString(), SKYBLUE);
+}
+
+static Color BiomeFill(char code, bool visited) {
+    if (!visited) {
+        return {28, 28, 35, 255};
+    }
+
+    switch (code) { // smarter/more readable branching than if statements
+        case 'G': return {85, 45, 45, 255};
+        case 'R': return {60, 58, 72, 255};
+        case 'S': return {42, 68, 85, 255};
+        case 'M': return {72, 66, 38, 255};
+        default:  return {36, 62, 44, 255}; // 'F' forest
+    }
+
+}
+
+static void DrawSidebarMap(
+    const vector<vector<char>>& grid,
+    const unordered_map<string, Room>& rooms,
+    const GameState& state,
+    Rectangle sidebar
+)   {
+   
+    // Sidebar panel
+    DrawRectangleRec(sidebar, {20, 20, 25, 255});
+    DrawRectangleLinesEx(sidebar, 2.0f, LIGHTGRAY);
+
+    // map header
+    const char* title = "MAP";
+    int titleSize = 24;
+    int titleW = MeasureText(title, titleSize);
+    int titleX = static_cast<int>(sidebar.x) + (static_cast<int>(sidebar.width) - titleW) / 2;
+    int titleY = static_cast<int>(sidebar.y) + 14;
+    DrawText(title, titleX, titleY, titleSize, RAYWHITE);
+
+    // 5x5 grid sized to fit nicely
+    int cellSize = 38;
+    int gap = 5;
+    int gridWidth = kGridSize * cellSize + (kGridSize - 1) * gap;
+    int startX = static_cast<int>(sidebar.x) + (static_cast<int>(sidebar.width) - gridWidth) / 2;
+    int startY = titleY + 38;
+    
+    for (int r = 0; r < kGridSize; ++r) {
+        for (int c = 0; c < kGridSize; ++c) {
+            Rectangle cell = {
+                static_cast<float>(startX + c * (cellSize + gap)),
+                static_cast<float>(startY + r * (cellSize + gap)),
+                static_cast<float>(cellSize),
+                static_cast<float>(cellSize)
+            };
+
+            const Room& room = rooms.at(RoomKey(r, c));
+            bool visited = room.IsVisited();
+            bool isCurrent = (r == state.row && c == state.col);
+
+            DrawRectangleRec(cell, BiomeFill(grid[r][c], visited));
+            DrawRectangleLinesEx(cell, isCurrent ? 3.0f : 1.5f, isCurrent ? GOLD : RAYWHITE); // ternary operator is more readable
+
+            char symbol = visited ? grid[r][c] : '?';
+            string label(1, symbol);
+            int labelSize = 20;
+            int textW = MeasureText(label.c_str(), labelSize);
+
+            DrawText(
+                label.c_str(),
+                static_cast<int>(cell.x) + (cellSize - textW) / 2,
+                static_cast<int>(cell.y) + (cellSize - labelSize) / 2,
+                labelSize,
+                isCurrent ? GOLD : (visited ? RAYWHITE : GRAY)
+            );
+        }
+    }
+
+    // divider line
+    int dividerY = startY + kGridSize * cellSize + (kGridSize - 1) * gap + 18;
+    DrawLine(
+        static_cast<int>(sidebar.x) + 2,
+        dividerY,
+        static_cast<int>(sidebar.x + sidebar.width) - 2,
+        dividerY,
+        LIGHTGRAY
+    );
+
+    // legend
+    int legendY = dividerY + 14;
+    DrawText("? = Unexplored", static_cast<int>(sidebar.x) + 14, legendY, 16, GRAY);
+    DrawText("Gold = You", static_cast<int>(sidebar.x) + 14, legendY + 22, 16, GOLD);
+    DrawText("F Forest  M Camp", static_cast<int>(sidebar.x) + 14, legendY + 50, 15, LIGHTGRAY);
+    DrawText("S Shrine  R Ruins", static_cast<int>(sidebar.x) + 14, legendY + 70, 15, LIGHTGRAY);
+    DrawText("G Gate", static_cast<int>(sidebar.x) + 14, legendY + 90, 15, LIGHTGRAY);
 }
