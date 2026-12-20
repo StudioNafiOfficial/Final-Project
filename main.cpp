@@ -4,6 +4,11 @@
 #include <iostream>
 #include <string>
 #include <vector>
+
+#include <fstream>
+
+#include <stdexcept>
+
 #include <sstream> // helps split a paragraph into individual words
 #include <algorithm> // we'll need this for max and clamp
 #include <cstdlib> // for srand, rand
