@@ -171,6 +171,8 @@ bool mainscr = false;
 
 void loadingScrF(const int& screenWidth, const int& screenHeight, vector<vector<string>>& bookASCII, vector<int>& bookWidths, const float fontSize, Font font, float& frame, int& cframe);
 void populateBookASCII(vector<vector<string>>& bookASCII, vector<int>& bookWidths, const float fontSize, Font font);
+
+
 int main() {
     InitWindow(800, 600, "Final");
 
@@ -263,6 +265,17 @@ int main() {
                 }
                 
                 else {
+
+                    /**
+                     * NOTE: AI USAGE WAS USED IN THIS PART OF THE CODE.
+                     * This part of the code involves dialogue branching and movement logic, 
+                     * which was proven to be more challenging than expected. A lot of
+                     * time was spent just trying to fix up errors that occured here.
+                     * As I result, I ended up telling Gemini
+                     * "heres my script, write the branching if-statements"
+                     * high-level instructions on what each branch should do were given in the script.
+                     */
+
                     Room& current = rooms.at(state.currentRoomId);
 
                     string direction;
@@ -527,6 +540,10 @@ static Color BiomeFill(char code, bool visited) {
 
 }
 
+/**
+ * NOTE: Map ideas were stolen from previous projects of mine that used pygame instead of raylib.
+ * All I did was rewrite everything in the way c++ and raylib do things.
+ */
 static void DrawSidebarMap(
     const vector<vector<char>>& grid,
     const unordered_map<string, Room>& rooms,

@@ -48,7 +48,7 @@ class Room {
 
 struct GameState {
     int row = 4; 
-    int col = 2; // starts at 2, 1
+    int col = 2; // starts at 4, 2
     int prevRow = 4;
     int prevCol = 2;
     string currentRoomId;
