@@ -1,4 +1,5 @@
 #include "raylib.h"
+#include "rooms.h"
 #include <iostream>
 #include <string>
 #include <vector>
@@ -146,54 +147,80 @@ struct Terminal {
     }
 };
 
+static void PrintRoom(Terminal& terminal, const Room& room) {
+    terminal.Print("=== " + room.GetTitle() + " ===", GOLD);
+    terminal.Print("");
+    terminal.Print(room.GetDescription());
+    terminal.Print("Exits: " + room.ExitListString(), SKYBLUE);
+}
+
 int main() {
     InitWindow(800, 600, "Final");
     SetTargetFPS(60);
 
-    Terminal terminal({10, 10, 520, 580});
+    Terminal terminal({ 10, 10, 520, 580 });
 
-    // game state variables
-    bool hasKey = false;
-    bool doorOpen = false;
+    unordered_map<string, Room> rooms = CreateRooms();
+    GameState state;
+    state.currentRoomId = "forest";
 
-    // open story text using diff colors
-    terminal.Print("=== THE DARK FOREST ===", GOLD);
-    terminal.Print("");
-    terminal.Print("You wake up on the cold, damp floor of a dark forest. Twisted trees block out the moonlight, and an iron gate stands to the north.");
+    PrintRoom(terminal, rooms.at(state.currentRoomId));
     terminal.Print("Type 'help' for commands.", SKYBLUE);
-    
-    while (!WindowShouldClose()) {
 
-        // Grab the command if the player pressed Enter this frame
+    while (!WindowShouldClose()) {
         string cmd = terminal.Update();
 
         if (!cmd.empty()) {
-            if (cmd == "help") {
-                terminal.Print("Commands: look, search, take key, open gate", SKYBLUE);
+            Room& current = rooms.at(state.currentRoomId);
+
+            string direction;
+            if (cmd.rfind("go ", 0) == 0) {
+                direction = cmd.substr(3);
+            } else if (cmd == "north" || cmd == "south" || cmd == "east" || cmd == "west") {
+                direction = cmd;
+            }
+
+            if (!direction.empty()) {
+                if (!current.HasExit(direction)) {
+                    terminal.Print("You can't go " + direction + " from here.", GRAY);
+                } else if (current.GetID() == "forest" && direction == "north" && !current.IsGateOpen()) {
+                    terminal.Print("The iron gate blocks the way north. Try 'open gate'.", RED);
+                } else {
+                    state.currentRoomId = current.GetExit(direction);
+                    PrintRoom(terminal, rooms.at(state.currentRoomId));
+                }
+            }
+            else if (cmd == "help") {
+                terminal.Print("Commands: look, go <dir> (or north/south/east/west), search, take key, open gate", SKYBLUE);
             }
             else if (cmd == "look") {
-                terminal.Print("Twisted trees surround you. There is a pile of leaves nearby and a locked iron gate to the north.");
+                PrintRoom(terminal, current);
             }
             else if (cmd == "search") {
-                if (!hasKey) {
+                if (current.GetID() == "clearing" && !state.hasKey) {
+                    current.SetSearchedLeaves(true);
                     terminal.Print("You kick aside the leaves and spot a rusty key!", YELLOW);
                 } else {
-                    terminal.Print("There is nothing else in the leaves.");
+                    terminal.Print("You don't find anything new here.");
                 }
             }
             else if (cmd == "take key") {
-                if (!hasKey) {
-                    hasKey = true;
+                if (current.GetID() == "clearing" && current.HasSearchedLeaves() && !state.hasKey) {
+                    state.hasKey = true;
                     terminal.Print("You picked up the rusty key.", GREEN);
-                } else {
+                } else if (state.hasKey) {
                     terminal.Print("You already have the key.");
+                } else {
+                    terminal.Print("There is no key in plain sight here.");
                 }
             }
             else if (cmd == "open gate") {
-                if (doorOpen) {
+                if (current.GetID() != "forest") {
+                    terminal.Print("There is no gate here.");
+                } else if (current.IsGateOpen()) {
                     terminal.Print("The gate is already wide open.");
-                } else if (hasKey) {
-                    doorOpen = true;
+                } else if (state.hasKey) {
+                    current.SetGateOpen(true);
                     terminal.Print("The rusty key turns with a loud click. The iron gate swings open!", GOLD);
                 } else {
                     terminal.Print("The gate is locked tight. You need a key.", RED);
@@ -204,16 +231,12 @@ int main() {
             }
         }
 
-
-        terminal.Update();
         BeginDrawing();
             ClearBackground(BLACK);
             terminal.Draw();
         EndDrawing();
-
     }
 
     CloseWindow();
     return 0;
-
 }
