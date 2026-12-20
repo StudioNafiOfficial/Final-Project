@@ -190,6 +190,20 @@ int main() {
     PrintRoom(terminal, rooms.at(state.currentRoomId));
     terminal.Print("Type 'help' for commands.", SKYBLUE);
 
+
+    // loading
+    Font consola = LoadFontEx("resources/font/consola.ttf", 50, 0, 250);
+    SetTextureFilter(consola.texture, TEXTURE_FILTER_BILINEAR);
+    const float fontSize = 50.0f;
+
+    vector<vector<string>> bookASCII;
+    vector<int> bookWidths(30);
+
+    float frame = 0.0f;
+    int cframe = 0;
+
+    //=====
+
     while (!WindowShouldClose()) {
         if (loading && !mainscr) {
             //nothing here
