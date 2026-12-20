@@ -166,8 +166,7 @@ static void DrawSidebarMap(
 
 static void DrawCreditsCorner(Rectangle sidebar, const string& playerName, const string& partnerName);
 
-bool inputscr = true;
-bool loading = false;
+bool loading = true;
 bool mainscr = false;
 
 void loadingScrF(const int& screenWidth, const int& screenHeight, vector<vector<string>>& bookASCII, vector<int>& bookWidths, const float fontSize, Font font, float& frame, int& cframe);
@@ -192,188 +191,212 @@ int main() {
     terminal.Print("Type 'help' for commands.", SKYBLUE);
 
     while (!WindowShouldClose()) {
-        string cmd = terminal.Update();
+        if (loading && !mainscr) {
+            //nothing here
+        } else if (!loading && mainscr) {
+                //(MAIN CODE)
+            string cmd = terminal.Update();
 
-        if (!cmd.empty()) {
+            if (!cmd.empty()) {
 
-            if (cmd == "restart") {
-                state = GameState{};
-                rooms = CreateRooms();
-                state.currentRoomId = RoomKey(state.row, state.col);
-                rooms.at(state.currentRoomId).SetVisited(true);
-                terminal.history.clear();
-                PrintRoom(terminal, rooms.at(state.currentRoomId));
-                terminal.Print("Type 'help' for commands.", SKYBLUE);
-            }
-
-            else if (state.gameOver) {
-                terminal.Print("You were defeated. Type 'restart' to try again.", RED);
-            } 
-            
-            else if (state.escaped) {
-                terminal.Print("You already escaped! Type 'restart' to play again.", GOLD);
-            }
-
-            else if (state.inCombat) {
-                if (cmd == "fight") {
-                    state.inCombat = false;
-                    if (bandit.ResolveFight()) {
-                        terminal.Print("You beat the " + bandit.GetName() + " and claim the area!", GREEN);
-                    } else {
-                        state.gameOver = true;
-                        terminal.Print("The bandit struck you down. YOU LOSE! Type 'restart' to try again.", RED);
-                    }
-                }
-                else if (cmd == "flee") {
-                    if (bandit.TryFlee()) {
-                        state.inCombat = false;
-                        state.row = state.prevRow;
-                        state.col = state.prevCol;
-                        state.currentRoomId = state.prevRoomID;
-                        terminal.Print("You scramble back to safety!", SKYBLUE);
-                        PrintRoom(terminal, rooms.at(state.currentRoomId));
-                    } else {
-                        state.inCombat = false;
-                        state.gameOver = true;
-                        terminal.Print("You tripped while running! The bandit caught you. YOU LOSE! Type 'restart' to try again.", RED);
-                    }
-                }
-            }
-            
-            else {
-                Room& current = rooms.at(state.currentRoomId);
-
-                string direction;
-                if (cmd.rfind("go ", 0) == 0) {
-                    direction = cmd.substr(3);
-                } else if (cmd == "north" || cmd == "south" || cmd == "east" || cmd == "west") {
-                    direction = cmd;
+                if (cmd == "restart") {
+                    state = GameState{};
+                    rooms = CreateRooms();
+                    state.currentRoomId = RoomKey(state.row, state.col);
+                    rooms.at(state.currentRoomId).SetVisited(true);
+                    terminal.history.clear();
+                    PrintRoom(terminal, rooms.at(state.currentRoomId));
+                    terminal.Print("Type 'help' for commands.", SKYBLUE);
                 }
 
-                if (!direction.empty()) {
-                    if (!current.HasExit(direction)) {
-                        terminal.Print("You can't go " + direction + " from here.", GRAY);
-                    } else {
-                        int nextRow = state.row;
-                        int nextCol = state.col;
-                        if (direction == "north") nextRow--;
-                        else if (direction == "south") nextRow++;
-                        else if (direction == "west") nextCol--;
-                        else if (direction == "east") nextCol++;
-
-                        string nextId = RoomKey(nextRow, nextCol);
-                        Room& nextRoom = rooms.at(nextId);
-
-                        if (mapGrid[nextRow][nextCol] == 'G' && !nextRoom.IsGateOpen()) {
-                            terminal.Print("The iron gate blocks that tile. Try 'open gate'.", RED);
-                        } else {
-                            state.prevRow = state.row;
-                            state.prevCol = state.col;
-                            state.prevRoomID = state.currentRoomId;
-
-                            state.row = nextRow;
-                            state.col = nextCol;
-                            state.currentRoomId = nextId;
-                            nextRoom.SetVisited(true);
-                            PrintRoom(terminal, nextRoom);
-
-                            if (mapGrid[nextRow][nextCol] == 'G' && !state.escaped) {
-                                state.escaped = true;
-                                terminal.Print("You slip past the open iron gate onto the road to safety. YOU WIN!", GOLD);
-                            }
-                            else if (!state.escaped && bandit.ShouldAppear()) {
-                                state.inCombat = true;
-                                terminal.Print("A " + bandit.GetName() + " leaps from the shadows!", RED);
-                                terminal.Print("Type 'fight' (50/50) or 'flee' (65% to retreat).", YELLOW);
-                            }
-
-                        }
-                    }
-                }
-
-                else if (cmd == "help") {
-                    terminal.Print("Commands: look, go <dir> (or north/south/east/west), search, take key, open gate", SKYBLUE);
-                }
-
-                else if (cmd == "look") {
-                    PrintRoom(terminal, current);
-                }
-
-                else if (cmd == "search") {
-                    if (mapGrid[state.row][state.col] == 'M' && !state.hasKey) {
-                        current.SetSearchedLeaves(true);
-                        terminal.Print("You kick aside the leaves and spot a rusty key!", YELLOW);
-                    } else {
-                        terminal.Print("You don't find anything new here.");
-                    }
-                }
-
-                else if (cmd == "take key") {
-                    if (mapGrid[state.row][state.col] == 'M' && current.HasSearchedLeaves() && !state.hasKey) {
-                        state.hasKey = true;
-                        terminal.Print("You picked up the rusty key.", GREEN);
-                    } else if (state.hasKey) {
-                        terminal.Print("You already have the key.");
-                    } else {
-                        terminal.Print("There is no key in plain sight here.");
-                    }
-                }
+                else if (state.gameOver) {
+                    terminal.Print("You were defeated. Type 'restart' to try again.", RED);
+                } 
                 
-                else if (cmd == "open gate") {
-                    // check if you're on a neighboring tile
-                    struct Neighbor { const char* dir; int dr; int dc; };
-                    const Neighbor dirs[4] = {
-                        { "north", -1,  0 },
-                        { "south",  1,  0 },
-                        { "west",   0, -1 },
-                        { "east",   0,  1 }
-                    };
+                else if (state.escaped) {
+                    terminal.Print("You already escaped! Type 'restart' to play again.", GOLD);
+                }
 
-                    int gateRow = -1;
-                    int gateCol = -1;
-                    string gateDir;
-
-                    for (const auto& d : dirs) {
-                        int r = state.row + d.dr;
-                        int c = state.col + d.dc;
-                        if (r >= 0 && r < kGridSize && c >= 0 && c < kGridSize && mapGrid[r][c] == 'G') {
-                            gateRow = r;
-                            gateCol = c;
-                            gateDir = d.dir;
-                            break;
+                else if (state.inCombat) {
+                    if (cmd == "fight") {
+                        state.inCombat = false;
+                        if (bandit.ResolveFight()) {
+                            terminal.Print("You beat the " + bandit.GetName() + " and claim the area!", GREEN);
+                        } else {
+                            state.gameOver = true;
+                            terminal.Print("The bandit struck you down. YOU LOSE! Type 'restart' to try again.", RED);
                         }
                     }
-
-                    if (gateRow == -1) {
-                        terminal.Print("There is no gate adjacent to you.", GRAY);
-                    } else {
-                        Room& gateRoom = rooms.at(RoomKey(gateRow, gateCol));
-                        if (gateRoom.IsGateOpen()) {
-                            terminal.Print("The gate to the " + gateDir + " is already wide open.");
-                        } else if (state.hasKey) {
-                            gateRoom.SetGateOpen(true);
-                            gateRoom.SetVisited(true); // reveals 'G' on the map once unlocked
-                            terminal.Print("The rusty key turns. The iron gate to the " + gateDir + " swings open!", GOLD);
+                    else if (cmd == "flee") {
+                        if (bandit.TryFlee()) {
+                            state.inCombat = false;
+                            state.row = state.prevRow;
+                            state.col = state.prevCol;
+                            state.currentRoomId = state.prevRoomID;
+                            terminal.Print("You scramble back to safety!", SKYBLUE);
+                            PrintRoom(terminal, rooms.at(state.currentRoomId));
                         } else {
-                            terminal.Print("The gate to the " + gateDir + " is locked. Find a key in a camp ('M').", RED);
+                            state.inCombat = false;
+                            state.gameOver = true;
+                            terminal.Print("You tripped while running! The bandit caught you. YOU LOSE! Type 'restart' to try again.", RED);
                         }
                     }
                 }
                 
                 else {
-                    terminal.Print("I don't understand '" + cmd + "'.", GRAY);
-                }
+                    Room& current = rooms.at(state.currentRoomId);
 
+                    string direction;
+                    if (cmd.rfind("go ", 0) == 0) {
+                        direction = cmd.substr(3);
+                    } else if (cmd == "north" || cmd == "south" || cmd == "east" || cmd == "west") {
+                        direction = cmd;
+                    }
+
+                    if (!direction.empty()) {
+                        if (!current.HasExit(direction)) {
+                            terminal.Print("You can't go " + direction + " from here.", GRAY);
+                        } else {
+                            int nextRow = state.row;
+                            int nextCol = state.col;
+                            if (direction == "north") nextRow--;
+                            else if (direction == "south") nextRow++;
+                            else if (direction == "west") nextCol--;
+                            else if (direction == "east") nextCol++;
+
+                            string nextId = RoomKey(nextRow, nextCol);
+                            Room& nextRoom = rooms.at(nextId);
+
+                            if (mapGrid[nextRow][nextCol] == 'G' && !nextRoom.IsGateOpen()) {
+                                terminal.Print("The iron gate blocks that tile. Try 'open gate'.", RED);
+                            } else {
+                                state.prevRow = state.row;
+                                state.prevCol = state.col;
+                                state.prevRoomID = state.currentRoomId;
+
+                                state.row = nextRow;
+                                state.col = nextCol;
+                                state.currentRoomId = nextId;
+                                nextRoom.SetVisited(true);
+                                PrintRoom(terminal, nextRoom);
+
+                                if (mapGrid[nextRow][nextCol] == 'G' && !state.escaped) {
+                                    state.escaped = true;
+                                    terminal.Print("You slip past the open iron gate onto the road to safety. YOU WIN!", GOLD);
+                                }
+                                else if (!state.escaped && bandit.ShouldAppear()) {
+                                    state.inCombat = true;
+                                    terminal.Print("A " + bandit.GetName() + " leaps from the shadows!", RED);
+                                    terminal.Print("Type 'fight' (50/50) or 'flee' (65% to retreat).", YELLOW);
+                                }
+
+                            }
+                        }
+                    }
+
+                    else if (cmd == "help") {
+                        terminal.Print("Commands: look, go <dir> (or north/south/east/west), search, take key, open gate", SKYBLUE);
+                    }
+
+                    else if (cmd == "look") {
+                        PrintRoom(terminal, current);
+                    }
+
+                    else if (cmd == "search") {
+                        if (mapGrid[state.row][state.col] == 'M' && !state.hasKey) {
+                            current.SetSearchedLeaves(true);
+                            terminal.Print("You kick aside the leaves and spot a rusty key!", YELLOW);
+                        } else {
+                            terminal.Print("You don't find anything new here.");
+                        }
+                    }
+
+                    else if (cmd == "take key") {
+                        if (mapGrid[state.row][state.col] == 'M' && current.HasSearchedLeaves() && !state.hasKey) {
+                            state.hasKey = true;
+                            terminal.Print("You picked up the rusty key.", GREEN);
+                        } else if (state.hasKey) {
+                            terminal.Print("You already have the key.");
+                        } else {
+                            terminal.Print("There is no key in plain sight here.");
+                        }
+                    }
+                    
+                    else if (cmd == "open gate") {
+                        // check if you're on a neighboring tile
+                        struct Neighbor { const char* dir; int dr; int dc; };
+                        const Neighbor dirs[4] = {
+                            { "north", -1,  0 },
+                            { "south",  1,  0 },
+                            { "west",   0, -1 },
+                            { "east",   0,  1 }
+                        };
+
+                        int gateRow = -1;
+                        int gateCol = -1;
+                        string gateDir;
+
+                        for (const auto& d : dirs) {
+                            int r = state.row + d.dr;
+                            int c = state.col + d.dc;
+                            if (r >= 0 && r < kGridSize && c >= 0 && c < kGridSize && mapGrid[r][c] == 'G') {
+                                gateRow = r;
+                                gateCol = c;
+                                gateDir = d.dir;
+                                break;
+                            }
+                        }
+
+                        if (gateRow == -1) {
+                            terminal.Print("There is no gate adjacent to you.", GRAY);
+                        } else {
+                            Room& gateRoom = rooms.at(RoomKey(gateRow, gateCol));
+                            if (gateRoom.IsGateOpen()) {
+                                terminal.Print("The gate to the " + gateDir + " is already wide open.");
+                            } else if (state.hasKey) {
+                                gateRoom.SetGateOpen(true);
+                                gateRoom.SetVisited(true); // reveals 'G' on the map once unlocked
+                                terminal.Print("The rusty key turns. The iron gate to the " + gateDir + " swings open!", GOLD);
+                            } else {
+                                terminal.Print("The gate to the " + gateDir + " is locked. Find a key in a camp ('M').", RED);
+                            }
+                        }
+                    }
+                    
+                    else {
+                        terminal.Print("I don't understand '" + cmd + "'.", GRAY);
+                    }
+
+                }
             }
+        } else {
+            cout << "\n\n\nERROR\n\n\n";
         }
 
         BeginDrawing();
-            ClearBackground(BLACK);
-            terminal.Draw();
-            DrawSidebarMap(mapGrid, rooms, state, sidebar);
-            BeginDrawing();
-            DrawCreditsCorner(sidebar, "Nafi", "Nick");
+            ClearBackground(RAYWHITE);
+                if (loading && !mainscr) {
+                    loadingScrF(screenWidth, screenHeight, bookASCII, bookWidths, fontSize, consola, frame, cframe);
+                } else if (!loading && mainscr) {
+                    //to do (MAIN CODE)
+                    ClearBackground(BLACK);
+                    terminal.Draw();
+                    DrawSidebarMap(mapGrid, rooms, state, sidebar);
+                    BeginDrawing();
+                    DrawCreditsCorner(sidebar, "Nafi", "Nick");
+                } else {
+                    cout << "\n\n\nERROR\n\n\n";
+                }
+
         EndDrawing();
+
+        // BeginDrawing();
+        //     ClearBackground(BLACK);
+        //     terminal.Draw();
+        //     DrawSidebarMap(mapGrid, rooms, state, sidebar);
+        //     BeginDrawing();
+        //     DrawCreditsCorner(sidebar, "Nafi", "Nick");
+        // EndDrawing();
     }
 
     CloseWindow();
@@ -405,7 +428,6 @@ void loadingScrF(const int& screenWidth, const int& screenHeight, vector<vector<
         cout << "Finished Loading!" << endl;
         frame = 0.0f;
         
-        inputscr = false;
         loading = false;
         mainscr = true;
     }
