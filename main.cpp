@@ -191,7 +191,10 @@ int main() {
     terminal.Print("Type 'help' for commands.", SKYBLUE);
 
 
-    // loading
+    // ==loading
+    const int screenWidth = 1440;
+    const int screenHeight = 1080;
+
     Font consola = LoadFontEx("resources/font/consola.ttf", 50, 0, 250);
     SetTextureFilter(consola.texture, TEXTURE_FILTER_BILINEAR);
     const float fontSize = 50.0f;
