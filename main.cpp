@@ -170,7 +170,7 @@ bool loading = true;
 bool mainscr = false;
 
 void loadingScrF(const int& screenWidth, const int& screenHeight, vector<vector<string>>& bookASCII, vector<int>& bookWidths, const float fontSize, Font font, float& frame, int& cframe);
-
+void populateBookASCII(vector<vector<string>>& bookASCII, vector<int>& bookWidths, const float fontSize, Font font);
 int main() {
     InitWindow(800, 600, "Final");
 
@@ -393,7 +393,7 @@ int main() {
         }
 
         BeginDrawing();
-            ClearBackground(RAYWHITE);
+            ClearBackground(BLACK);
                 if (loading && !mainscr) {
                     loadingScrF(screenWidth, screenHeight, bookASCII, bookWidths, fontSize, consola, frame, cframe);
                 } else if (!loading && mainscr) {
@@ -453,7 +453,7 @@ void loadingScrF(const int& screenWidth, const int& screenHeight, vector<vector<
 
     //for (unsigned int i = 0; i < bookASCII.size(); i++) {
     for (unsigned int j = 0; j < bookASCII.at(cframe).size(); j++) { //- (bookWidths.at(0)/2.0f)
-        DrawTextEx(font, bookASCII.at(cframe).at(j).c_str(), {(float)(screenWidth/2.0f - (bookWidths.at(cframe)/2.0f)) , (float)(screenHeight * 0.2f + (j * 58))}, 50.0f, 0.0f, RAYWHITE);
+        DrawTextEx(font, bookASCII.at(cframe).at(j).c_str(), {(float)(screenWidth/2.0f - (bookWidths.at(cframe)/2.0f)) , (float)(screenHeight * 0.05f + (j * 58))}, 50.0f, 0.0f, RAYWHITE);
     }
     //}
 }
