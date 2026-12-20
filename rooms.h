@@ -49,9 +49,14 @@ class Room {
 struct GameState {
     int row = 4; 
     int col = 2; // starts at 2, 1
+    int prevRow = 4;
+    int prevCol = 2;
     string currentRoomId;
+    string prevRoomID;
     bool hasKey = false;
     bool escaped = false;
+    bool gameOver = false;
+    bool inCombat = false;
 };
 
 string RoomKey(int row, int col);
