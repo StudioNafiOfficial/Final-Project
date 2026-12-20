@@ -161,6 +161,12 @@ static void DrawSidebarMap(
 
 static void DrawCreditsCorner(Rectangle sidebar, const string& playerName, const string& partnerName);
 
+bool inputscr = true;
+bool loading = false;
+bool mainscr = false;
+
+void loadingScrF(const int& screenWidth, const int& screenHeight, vector<vector<string>>& bookASCII, vector<int>& bookWidths, const float fontSize, Font font, float& frame, int& cframe);
+
 int main() {
     InitWindow(800, 600, "Final");
     srand(static_cast<unsigned int>(time(nullptr)));
