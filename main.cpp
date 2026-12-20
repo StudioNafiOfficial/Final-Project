@@ -204,10 +204,10 @@ int main() {
     GameState state;
     state.currentRoomId = RoomKey(state.row, state.col);
     rooms.at(state.currentRoomId).SetVisited(true);
-    if (!loading) {
+    //if (!loading) {
         PrintRoom(terminal, rooms.at(state.currentRoomId));
         terminal.Print("Type 'help' for commands.", SKYBLUE);
-    }
+    //}
 
     while (!WindowShouldClose()) {
         if (loading && !mainscr) {
