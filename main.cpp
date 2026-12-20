@@ -173,6 +173,24 @@ void loadingScrF(const int& screenWidth, const int& screenHeight, vector<vector<
 
 int main() {
     InitWindow(800, 600, "Final");
+
+    //========================================= LOADING SCREEN VARIABLES =========================================
+    const int screenWidth = 800;
+    const int screenHeight = 600;
+
+    Font consola = LoadFontEx("resources/font/consola.ttf", 50, 0, 250);
+    SetTextureFilter(consola.texture, TEXTURE_FILTER_BILINEAR);
+    const float fontSize = 50.0f;
+
+    vector<vector<string>> bookASCII;
+    vector<int> bookWidths(30);
+
+    float frame = 0.0f;
+    int cframe = 0;
+
+    //============================================================================================================
+
+    
     srand(static_cast<unsigned int>(time(nullptr)));
     Bandit bandit("Forest Bandit", 30);
     SetTargetFPS(60);
@@ -186,26 +204,10 @@ int main() {
     GameState state;
     state.currentRoomId = RoomKey(state.row, state.col);
     rooms.at(state.currentRoomId).SetVisited(true);
-
-    PrintRoom(terminal, rooms.at(state.currentRoomId));
-    terminal.Print("Type 'help' for commands.", SKYBLUE);
-
-
-    // ==loading
-    const int screenWidth = 1440;
-    const int screenHeight = 1080;
-
-    Font consola = LoadFontEx("resources/font/consola.ttf", 50, 0, 250);
-    SetTextureFilter(consola.texture, TEXTURE_FILTER_BILINEAR);
-    const float fontSize = 50.0f;
-
-    vector<vector<string>> bookASCII;
-    vector<int> bookWidths(30);
-
-    float frame = 0.0f;
-    int cframe = 0;
-
-    //=====
+    if (!loading) {
+        PrintRoom(terminal, rooms.at(state.currentRoomId));
+        terminal.Print("Type 'help' for commands.", SKYBLUE);
+    }
 
     while (!WindowShouldClose()) {
         if (loading && !mainscr) {
@@ -451,7 +453,7 @@ void loadingScrF(const int& screenWidth, const int& screenHeight, vector<vector<
 
     //for (unsigned int i = 0; i < bookASCII.size(); i++) {
     for (unsigned int j = 0; j < bookASCII.at(cframe).size(); j++) { //- (bookWidths.at(0)/2.0f)
-        DrawTextEx(font, bookASCII.at(cframe).at(j).c_str(), {(float)(screenWidth/2.0f - (bookWidths.at(cframe)/2.0f)) , (float)(screenHeight * 0.2f + (j * 58))}, 50.0f, 0.0f, BLACK);
+        DrawTextEx(font, bookASCII.at(cframe).at(j).c_str(), {(float)(screenWidth/2.0f - (bookWidths.at(cframe)/2.0f)) , (float)(screenHeight * 0.2f + (j * 58))}, 50.0f, 0.0f, RAYWHITE);
     }
     //}
 }
