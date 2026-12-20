@@ -368,6 +368,38 @@ int main() {
     CloseWindow();
     return 0;
 }
+void loadingScrF(const int& screenWidth, const int& screenHeight, vector<vector<string>>& bookASCII, vector<int>& bookWidths, const float fontSize, Font font, float& frame, int& cframe) {
+    //ascii animation
+    float dt = GetFrameTime();
+
+    if (bookASCII.size() < 30) {
+        populateBookASCII(bookASCII, bookWidths, fontSize, font);
+    }
+
+    frame += dt;          //if cframe < 30, when cframe = 29, it will iterate one more time and push it to 30 which does not exist
+    if ((frame > 1.0f) && (cframe < 29)) {
+        cframe++;
+        frame = 0.0f;
+    } else if (((frame > 0.07f) && (cframe != 0)) && (cframe < 29)) {
+        cframe++;
+        frame = 0.0f;
+    } else if ((frame > 1.0f) && (cframe == 29)){
+        cout << "Finished Loading!" << endl;
+        frame = 0.0f;
+        
+        inputscr = false;
+        loading = false;
+        mainscr = true;
+    }
+
+    //for (unsigned int i = 0; i < bookASCII.size(); i++) {
+    for (unsigned int j = 0; j < bookASCII.at(cframe).size(); j++) { //- (bookWidths.at(0)/2.0f)
+        DrawTextEx(font, bookASCII.at(cframe).at(j).c_str(), {(float)(screenWidth/2.0f - (bookWidths.at(cframe)/2.0f)) , (float)(screenHeight * 0.2f + (j * 58))}, 50.0f, 0.0f, BLACK);
+    }
+    //}
+}
+
+
 
 static void PrintRoom(Terminal& terminal, const Room& room) {
     terminal.Print("=== " + room.GetTitle() + " ===", GOLD);
