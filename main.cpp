@@ -169,6 +169,7 @@ bool mainscr = false;
 void loadingScrF(const int& screenWidth, const int& screenHeight, vector<vector<string>>& bookASCII, vector<int>& bookWidths, const float fontSize, Font font, float& frame, int& cframe, int& fade, Color& cColor);
 void populateBookASCII(vector<vector<string>>& bookASCII, vector<int>& bookWidths, const float fontSize, Font font);
 
+static void ClearActiveBandit(GameState& state);
 
 int main() {
     InitWindow(800, 600, "Final");
@@ -221,6 +222,7 @@ int main() {
             if (!cmd.empty()) {
 
                 if (cmd == "restart") {
+                    ClearActiveBandit(state);
                     state = GameState{};
                     rooms = CreateRooms();
                     state.currentRoomId = RoomKey(state.row, state.col);
@@ -241,22 +243,26 @@ int main() {
                 else if (state.inCombat) {
                     if (cmd == "fight") {
                         state.inCombat = false;
-                        if (bandit.ResolveFight()) {
-                            terminal.Print("You beat the " + bandit.GetName() + " and claim the area!", GREEN);
+                        if (state.activeBandit->ResolveFight()) {
+                            terminal.Print("You beat the " + state.activeBandit->GetName() + " and claim the area!", GREEN);
+                            ClearActiveBandit(state);
                         } else {
+                            ClearActiveBandit(state);
                             state.gameOver = true;
                             terminal.Print("The bandit struck you down. YOU LOSE! Type 'restart' to try again.", RED);
                         }
                     }
                     else if (cmd == "flee") {
-                        if (bandit.TryFlee()) {
+                        if (state.activeBandit->TryFlee()) {
                             state.inCombat = false;
                             state.row = state.prevRow;
                             state.col = state.prevCol;
                             state.currentRoomId = state.prevRoomID;
                             terminal.Print("You scramble back to safety!", SKYBLUE);
                             PrintRoom(terminal, rooms.at(state.currentRoomId));
+                            ClearActiveBandit(state);
                         } else {
+                            ClearActiveBandit(state);
                             state.inCombat = false;
                             state.gameOver = true;
                             terminal.Print("You tripped while running! The bandit caught you. YOU LOSE! Type 'restart' to try again.", RED);
@@ -316,7 +322,8 @@ int main() {
                                     state.escaped = true;
                                     terminal.Print("You slip past the open iron gate onto the road to safety. YOU WIN!", GOLD);
                                 }
-                                else if (!state.escaped && bandit.ShouldAppear()) {
+                                else if (!state.escaped && bandit.ShouldAppear() && state.activeBandit == nullptr) {
+                                    state.activeBandit = new Bandit(bandit);
                                     state.inCombat = true;
                                     terminal.Print("A " + bandit.GetName() + " leaps from the shadows!", RED);
                                     terminal.Print("Type 'fight' (50/50) or 'flee' (65% to retreat).", YELLOW);
@@ -432,6 +439,7 @@ int main() {
     }
 
     CloseWindow();
+    ClearActiveBandit(state);
     return 0;
 }
 
@@ -652,4 +660,10 @@ static void DrawCreditsCorner(Rectangle sidebar, const string& playerName, const
     DrawLine(x, baseY - 10, static_cast<int>(sidebar.x + sidebar.width) - padding, baseY - 10, DARKGRAY);
     DrawText("Made by:", x, baseY, fontSize, GRAY);
     DrawText((playerName + " & " + partnerName).c_str(), x, baseY + lineGap, fontSize, LIGHTGRAY);
+}
+
+static void ClearActiveBandit(GameState& state) {
+    delete state.activeBandit;
+    state.activeBandit = nullptr;
+    state.inCombat = false;
 }
