@@ -1,5 +1,6 @@
 #pragma once // prevents duplicate include errors
 
+#include "bandit.h"
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -57,6 +58,7 @@ struct GameState {
     bool escaped = false;
     bool gameOver = false;
     bool inCombat = false;
+    Bandit* activeBandit = nullptr;
 };
 
 string RoomKey(int row, int col);
