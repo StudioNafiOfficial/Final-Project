@@ -468,10 +468,11 @@ void loadingScrF(const int& screenWidth, const int& screenHeight, vector<vector<
         // loading = false;
         // mainscr = true;
     } else if ((frame > (1.0f/60.0f)) && (cColor.a > 0) && (cframe == 29) && (fade < 124)) {
-        
-        cColor.r = cColor.r - 2;
-        cColor.g = cColor.g - 2;
-        cColor.b = cColor.b - 2;
+        if ((cColor.r - 2 > 0)) {
+            cColor.r = cColor.r - 2;
+            cColor.g = cColor.g - 2;
+            cColor.b = cColor.b - 2;
+        }
         //cColor.a = cColor.a - 1;
         fade++;
         frame = 0.0f;
