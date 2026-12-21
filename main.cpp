@@ -484,7 +484,7 @@ void loadingScrF(const int& screenWidth, const int& screenHeight, vector<vector<
         frame = 0.0f;
         loading = false;
         mainscr = true;
-        cout << "\n\n\n\n\n\n\ngot here\n\n\n\n\n\n\n\n";
+        //cout << "\n\n\n\n\n\n\ngot here\n\n\n\n\n\n\n\n";
     }
 
     //for (unsigned int i = 0; i < bookASCII.size(); i++) {
