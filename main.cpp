@@ -4,11 +4,8 @@
 #include <iostream>
 #include <string>
 #include <vector>
-
 #include <fstream>
-
 #include <stdexcept>
-
 #include <sstream> // helps split a paragraph into individual words
 #include <algorithm> // we'll need this for max and clamp
 #include <cstdlib> // for srand, rand
@@ -446,10 +443,11 @@ int main() {
 
 void loadingScrF(const int& screenWidth, const int& screenHeight, vector<vector<string>>& bookASCII, vector<int>& bookWidths, const float fontSize, Font font, float& frame, int& cframe, int& fade, Color& cColor) {
     //ascii animation
+    //--------------------------> Nafi found the original ascii book, (frame 1 / file book1.txt), i typed out the other 29 frames to open the book
     float dt = GetFrameTime();
     
     //Color cColor = { 245, 245, 245, 255};
-
+    //used google ai here a little because for some reason I thought I could just for loop and usleep to animate the ascii, instead i just had to use dt and add it to a variable and preform simple checks
     if (bookASCII.size() < 30) {
         populateBookASCII(bookASCII, bookWidths, fontSize, font);
     }
