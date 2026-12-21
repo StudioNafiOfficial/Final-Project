@@ -453,7 +453,7 @@ void loadingScrF(const int& screenWidth, const int& screenHeight, vector<vector<
     if (bookASCII.size() < 30) {
         populateBookASCII(bookASCII, bookWidths, fontSize, font);
     }
-
+    //fade = 0;
     frame += dt;          //if cframe < 30, when cframe = 29, it will iterate one more time and push it to 30 which does not exist
     if ((frame > 1.0f) && (cframe < 29)) {
         cframe++;
@@ -463,11 +463,11 @@ void loadingScrF(const int& screenWidth, const int& screenHeight, vector<vector<
         frame = 0.0f;
     } else if ((frame > 1.0f) && (cframe == 29) && (fade == 0)){
         cout << "Finished Loading!" << endl;
+        fade = 1;
         frame = 0.0f;
-        
-        // loading = false;
-        // mainscr = true;
-    } else if ((frame > (1.0f/60.0f)) && (cColor.a > 0) && (cframe == 29) && (fade < 124)) {
+        cout << "\nFading..\n\n";
+
+    } else if ((frame > (1.0f/60.0f)) && (cColor.a > 0) && (cframe == 29) && (fade > 0) && (fade < 124)) {
         if ((cColor.r - 2 > 0)) {
             cColor.r = cColor.r - 2;
             cColor.g = cColor.g - 2;
