@@ -169,7 +169,7 @@ static void DrawCreditsCorner(Rectangle sidebar, const string& playerName, const
 bool loading = true;
 bool mainscr = false;
 
-void loadingScrF(const int& screenWidth, const int& screenHeight, vector<vector<string>>& bookASCII, vector<int>& bookWidths, const float fontSize, Font font, float& frame, int& cframe);
+void loadingScrF(const int& screenWidth, const int& screenHeight, vector<vector<string>>& bookASCII, vector<int>& bookWidths, const float fontSize, Font font, float& frame, int& cframe, int& fade, Color& cColor);
 void populateBookASCII(vector<vector<string>>& bookASCII, vector<int>& bookWidths, const float fontSize, Font font);
 int main() {
     InitWindow(800, 600, "Final");
@@ -187,6 +187,9 @@ int main() {
 
     float frame = 0.0f;
     int cframe = 0;
+    int fade = 0;
+
+    Color cColor = { 245, 245, 245, 255};
 
     //============================================================================================================
 
@@ -395,7 +398,7 @@ int main() {
         BeginDrawing();
             ClearBackground(BLACK);
                 if (loading && !mainscr) {
-                    loadingScrF(screenWidth, screenHeight, bookASCII, bookWidths, fontSize, consola, frame, cframe);
+                    loadingScrF(screenWidth, screenHeight, bookASCII, bookWidths, fontSize, consola, frame, cframe, fade, cColor);
                 } else if (!loading && mainscr) {
                     //to do (MAIN CODE)
                     ClearBackground(BLACK);
@@ -428,9 +431,11 @@ int main() {
 //================================================================================================
 //================================================================================================
 
-void loadingScrF(const int& screenWidth, const int& screenHeight, vector<vector<string>>& bookASCII, vector<int>& bookWidths, const float fontSize, Font font, float& frame, int& cframe) {
+void loadingScrF(const int& screenWidth, const int& screenHeight, vector<vector<string>>& bookASCII, vector<int>& bookWidths, const float fontSize, Font font, float& frame, int& cframe, int& fade, Color& cColor) {
     //ascii animation
     float dt = GetFrameTime();
+    
+    //Color cColor = { 245, 245, 245, 255};
 
     if (bookASCII.size() < 30) {
         populateBookASCII(bookASCII, bookWidths, fontSize, font);
@@ -443,17 +448,34 @@ void loadingScrF(const int& screenWidth, const int& screenHeight, vector<vector<
     } else if (((frame > 0.07f) && (cframe != 0)) && (cframe < 29)) {
         cframe++;
         frame = 0.0f;
-    } else if ((frame > 1.0f) && (cframe == 29)){
+    } else if ((frame > 1.0f) && (cframe == 29) && (fade == 0)){
         cout << "Finished Loading!" << endl;
         frame = 0.0f;
         
+        // loading = false;
+        // mainscr = true;
+    } else if ((frame > (1.0f/60.0f)) && (cColor.a > 0) && (cframe == 29) && (fade < 124)) {
+        
+        cColor.r = cColor.r - 2;
+        cColor.g = cColor.g - 2;
+        cColor.b = cColor.b - 2;
+        //cColor.a = cColor.a - 1;
+        fade++;
+        frame = 0.0f;
+        
+    } else if ((frame > 1.0f) && (cframe == 29) && (fade >= 124)) {
+        cColor.r = 0;
+        cColor.g = 0;
+        cColor.b = 0;
+        frame = 0.0f;
         loading = false;
         mainscr = true;
+        cout << "\n\n\n\n\n\n\ngot here\n\n\n\n\n\n\n\n";
     }
 
     //for (unsigned int i = 0; i < bookASCII.size(); i++) {
     for (unsigned int j = 0; j < bookASCII.at(cframe).size(); j++) { //- (bookWidths.at(0)/2.0f)
-        DrawTextEx(font, bookASCII.at(cframe).at(j).c_str(), {(float)(screenWidth/2.0f - (bookWidths.at(cframe)/2.0f)) , (float)(screenHeight * 0.05f + (j * 58))}, 50.0f, 0.0f, RAYWHITE);
+        DrawTextEx(font, bookASCII.at(cframe).at(j).c_str(), {(float)(screenWidth/2.0f - (bookWidths.at(cframe)/2.0f)) , (float)(screenHeight * 0.05f + (j * 58))}, 50.0f, 0.0f, cColor);
     }
     //}
 }
